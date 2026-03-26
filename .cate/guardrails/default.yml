@@ -1,0 +1,13 @@
+name: default
+description: 'Quality gates for matt-test-01 ColdFusion project'
+
+gates:
+  - name: cflint
+    description: 'Lint ColdFusion source files with CFLint'
+    command: 'cflint -folder ./app'
+    required: true
+
+  - name: testbox
+    description: 'Run TestBox test suite via CommandBox CLI'
+    command: 'box testbox run'
+    required: false

@@ -1,0 +1,44 @@
+{
+  "enabledMcpjsonServers": [
+    "leftenant"
+  ],
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(GIT_COMMITTER_NAME=* git:*)",
+      "Bash(GIT_TERMINAL_PROMPT=0 git:*)",
+      "Bash(gh api *)",
+      "Bash(gh issue *)",
+      "Bash(gh label *)",
+      "Bash(gh pr *)",
+      "Bash(gh project *)",
+      "Bash(git *)",
+      "Bash(jq:*)",
+      "Bash(ls:*)",
+      "Bash(npm *)",
+      "Bash(tree:*)",
+      "Glob",
+      "Grep",
+      "Read",
+      "WebFetch(domain:api.github.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebSearch",
+      "mcp__leftenant__*"
+    ]
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "permission_prompt|structured_choice|idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/cate/needs-attention.mjs\"",
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}
