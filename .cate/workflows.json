@@ -1,0 +1,231 @@
+{
+  "version": "2",
+  "project": {
+    "name": "matt-test-01",
+    "description": "A ColdFusion hello world program"
+  },
+  "tracker": {
+    "provider": "github",
+    "label": "matt-test-01",
+    "owner": {
+      "name": "matt-blueghost",
+      "type": "OWNER_TYPE_USER"
+    },
+    "repo": "matt-test-01",
+    "projectName": "matt-test-01",
+    "projectNumber": 14,
+    "statusFieldId": "PVTSSF_lAHOD8maUs4BS6JxzhATjsE",
+    "statusOptions": {
+      "ready": { "optionId": "639defcf" },
+      "in_progress": { "optionId": "22a64989" },
+      "in_review": { "optionId": "33433d2f" },
+      "human_review": { "optionId": "c53f7449" },
+      "done": { "optionId": "93adeebc" }
+    }
+  },
+  "git": {
+    "defaultBranch": "main",
+    "branchPattern": "task/ISSUE-{number}-{description}",
+    "commitFormat": "conventional"
+  },
+  "autonomy": {
+    "default": "full"
+  },
+  "statuses": [
+    { "id": "ready", "name": "To Do", "color": "#3b82f6" },
+    { "id": "in_progress", "name": "In Progress", "color": "#f59e0b" },
+    { "id": "in_review", "name": "AI Review", "color": "#8b5cf6" },
+    { "id": "human_review", "name": "Human Review", "color": "#ec4899" },
+    { "id": "done", "name": "Done", "color": "#22c55e" }
+  ],
+  "queue": {
+    "worker": {
+      "entries": [{ "status": "ready" }]
+    },
+    "reviewer": {
+      "entries": [{ "status": "in_review" }]
+    },
+    "human-review": {
+      "entries": [{ "status": "human_review" }]
+    },
+    "in_progress": {
+      "entries": [{ "status": "in_progress" }]
+    }
+  },
+  "commands": {
+    "work": {
+      "name": "Work",
+      "description": "Find and execute the highest-priority task",
+      "prompt": "commands/work.md",
+      "tab": { "persistent": { "minAllocation": 3 } },
+      "parameters": {
+        "issue_id": {
+          "type": "string",
+          "required": true,
+          "description": "The issue number to work on"
+        }
+      },
+      "transitions": [
+        { "on": "claim_new", "from": "ready", "to": "in_progress" },
+        { "on": "submit", "from": "in_progress", "to": "in_review" },
+        { "on": "promote_parent", "from": "ready", "to": "in_progress" },
+        { "on": "stuck", "from": "in_progress", "to": "ready" }
+      ]
+    },
+    "review": {
+      "name": "Review",
+      "description": "Review a pull request for correctness and quality",
+      "prompt": "commands/review.md",
+      "tab": { "persistent": { "minAllocation": 1 } },
+      "parameters": {
+        "issue_id": {
+          "type": "string",
+          "required": true,
+          "description": "The issue to review"
+        }
+      },
+      "transitions": [
+        { "on": "approve", "from": "in_review", "to": "human_review" },
+        { "on": "approve_subtask", "from": "in_review", "to": "done" },
+        { "on": "request_changes", "from": "in_review", "to": "ready" },
+        { "on": "complete_epic", "from": "in_progress", "to": "human_review" }
+      ]
+    },
+    "plan": {
+      "name": "Plan",
+      "description": "Design features and decompose into sub-issues",
+      "prompt": "commands/plan.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {
+        "issue_id": {
+          "type": "string",
+          "required": false,
+          "description": "Plan around an existing issue"
+        },
+        "description": {
+          "type": "string",
+          "required": false,
+          "description": "Freeform description of what to build"
+        }
+      },
+      "transitions": [{ "on": "create_issue", "to": "ready" }]
+    },
+    "collaborate": {
+      "name": "Collaborate",
+      "description": "Pair with another agent in a shared session",
+      "prompt": "commands/collaborate.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {},
+      "transitions": [
+        { "on": "create_tracking", "to": "in_progress" },
+        { "on": "submit", "from": "in_progress", "to": "human_review" }
+      ]
+    },
+    "do": {
+      "name": "Do",
+      "description": "Work on a specific user-dispatched issue",
+      "prompt": "commands/do.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {
+        "issue_id": {
+          "type": "string",
+          "required": true,
+          "description": "The issue number to work on"
+        }
+      },
+      "transitions": [
+        { "on": "claim_new", "from": "ready", "to": "in_progress" },
+        { "on": "submit", "from": "in_progress", "to": "in_review" },
+        { "on": "promote_parent", "from": "ready", "to": "in_progress" },
+        { "on": "stuck", "from": "in_progress", "to": "ready" }
+      ]
+    },
+    "setup": {
+      "name": "Setup",
+      "description": "Configure the project for agent-assisted development",
+      "prompt": "commands/setup.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {},
+      "transitions": []
+    },
+    "guardrail": {
+      "name": "Guardrail",
+      "description": "Define and update quality gates",
+      "prompt": "commands/guardrail.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {},
+      "transitions": []
+    },
+    "permissions": {
+      "name": "Permissions",
+      "description": "Scan and consolidate agent tool permissions",
+      "prompt": "commands/permissions.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {},
+      "transitions": []
+    },
+    "triage": {
+      "name": "Triage",
+      "description": "Conversational bug intake — research, capture, and create issues",
+      "prompt": "commands/triage.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {
+        "issue_id": {
+          "type": "string",
+          "required": false,
+          "description": "Existing issue to enrich with triage findings"
+        }
+      },
+      "transitions": [{ "on": "create_bug", "to": "ready" }]
+    },
+    "human_review": {
+      "name": "Human Review",
+      "description": "Human-driven review session for an issue and its PR",
+      "prompt": "commands/human-review.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {
+        "issue_id": {
+          "type": "string",
+          "required": false,
+          "description": "The issue number to review (prompts if not provided)"
+        }
+      },
+      "transitions": [
+        { "on": "approve", "from": "human_review", "to": "done" },
+        { "on": "approve", "from": "in_review", "to": "done" },
+        { "on": "request_changes", "from": "human_review", "to": "ready" },
+        { "on": "request_changes", "from": "in_review", "to": "ready" }
+      ]
+    },
+    "claude_chat": {
+      "name": "Claude Chat",
+      "description": "Open a Claude SDK chat session",
+      "tab": { "ephemeral": { "shellType": "SHELL_TYPE_CLAUDE_SDK" } },
+      "parameters": {},
+      "transitions": []
+    },
+    "claude_cli": {
+      "name": "Claude CLI",
+      "description": "Open a Claude CLI terminal session",
+      "tab": { "ephemeral": { "shellType": "SHELL_TYPE_CLAUDE" } },
+      "parameters": {},
+      "transitions": []
+    },
+    "run_config": {
+      "name": "Run Config",
+      "description": "Generate or update run configurations interactively",
+      "prompt": "commands/run-config.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {},
+      "transitions": []
+    },
+    "custom_workflow": {
+      "name": "Custom Workflow",
+      "description": "Create a new custom workflow interactively",
+      "prompt": "commands/custom-workflow.md",
+      "tab": { "ephemeral": {} },
+      "parameters": {},
+      "transitions": []
+    }
+  }
+}
